@@ -1,0 +1,8 @@
+service_ownership:
+  "payment-service":
+    team: "payments-team"
+    slack_channel: "#payments-alerts"
+    primary_contact: "alice@yourcompany.com"
+  default:
+    slack_channel: "#incidents"
+    primary_contact: "platform@yourcompany.com"
