@@ -1,7 +1,7 @@
 llm:
-  provider: "claude"
-  model: "claude-sonnet-4-6"
-  mock_llm: true
+  provider: "gemini"
+  model: "gemini/gemini-2.0-flash"
+  mock_llm: false
 
   openai:
     api_key: "${OPENAI_API_KEY}"
@@ -13,11 +13,70 @@ llm:
   temperature: 0.1
   max_tokens: 4096
 
+ingestion:
+  type: "otlp"                # otlp | file_tail | mock
+  otlp_grpc_port: 4317
+  otlp_http_port: 4319
+  file_paths:                  # For file_tail mode
+    # - "/var/log/my-service.log"
+
 infrastructure:
-  type: "none"
+  type: "docker"
   allowed_actions:
     - RESTART_POD
     - SCALE_REPLICAS
+
+safety:
+  circuit_breaker:
+    max_fixes_per_window: 10
+    window_minutes: 5
+  rate_limiter:
+    max_llm_calls_per_minute: 60
+  blast_radius_limit: 20
+
+scaling:
+  triage_workers: 10
+  rca_workers: 5
+  autofix_workers: 2
+
+clusters:
+  primary:
+    kubeconfig: "${KUBECONFIG_PRIMARY}"
+  failover:
+    kubeconfig: "${KUBECONFIG_FAILOVER}"
+
+webhook:
+  enabled: true
+  port: 9090
+  auth_token: "${WEBHOOK_AUTH_TOKEN}"
+
+# Event Bus Backend: asyncio (default) | redis | kafka
+event_bus:
+  backend: "asyncio"
+  redis:
+    url: "${REDIS_URL}"
+  kafka:
+    bootstrap_servers: "${KAFKA_BOOTSTRAP_SERVERS}"
+
+# Incident Persistence: memory (default) | postgres
+persistence:
+  backend: "memory"
+  postgres:
+    database_url: "${DATABASE_URL}"
+
+# Dashboard
+dashboard:
+  enabled: true
+  port: 7860
+
+# Active Port Monitoring
+active_monitoring:
+  enabled: false
+  interval_seconds: 10
+  services:
+    # Example endpoints to monitor:
+    # - name: "example-service"
+    #   url: "http://example-service:8080/health"
 
 agents:
   triage:

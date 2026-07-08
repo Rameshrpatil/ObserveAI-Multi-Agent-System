@@ -1,6 +1,11 @@
-class BaseAgent:
+import abc
+
+
+class BaseAgent(abc.ABC):
     def __init__(self, name: str):
         self.name = name
     
+    @abc.abstractmethod
     async def process(self, event: dict):
-        raise NotImplementedError("Subclasses must implement process method")
+        """Subclasses must implement this method to handle incoming events."""
+        ...

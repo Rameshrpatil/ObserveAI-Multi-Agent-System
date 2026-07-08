@@ -1,10 +1,10 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 class TriageReport(BaseModel):
     incident_id: str
     detected_at: str
-    severity: str
+    severity: Literal["P1", "P2", "P3", "P4"]
     type: str
     affected_services: List[str]
     error_signature: str
@@ -12,7 +12,7 @@ class TriageReport(BaseModel):
     frequency: dict
     first_seen: str
     suppressed: bool
-    confidence: float
+    confidence: float = Field(ge=0.0, le=1.0)
 
 class RCAReport(BaseModel):
     incident_id: str
@@ -22,8 +22,8 @@ class RCAReport(BaseModel):
     failure_chain: List[dict]
     contributing_factors: List[str]
     evidence_log_ids: List[str]
-    confidence: float
+    confidence: float = Field(ge=0.0, le=1.0)
     auto_fixable: bool
-    suggested_fix_type: Optional[str] = None
+    suggested_fix_type: Optional[Literal["restart", "rollback", "scale_up", "config_change", "hotfix", "manual"]] = None
     escalate: bool
     generated_at: str

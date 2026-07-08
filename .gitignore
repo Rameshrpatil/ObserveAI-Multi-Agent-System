@@ -98,6 +98,11 @@ celerybeat.pid
 env/
 venv/
 ENV/
+
+# ObserveAI Generated Artifacts
+audit_logs/
+*.json
+uv.lock
 env.bak/
 venv.bak/
 

@@ -1,4 +1,5 @@
 import logging
+import aiohttp
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,17 @@ class SlackNotificationAdapter:
             print("="*40 + "\n")
             return
             
-        # import aiohttp
-        # async with aiohttp.ClientSession() as session:
-        #     await session.post(self.webhook_url, json={"text": markdown_content})
-        logger.info("Alert dispatched to Slack.")
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.post(
+                    self.webhook_url, json={"text": markdown_content}
+                ) as resp:
+                    if resp.status != 200:
+                        body = await resp.text()
+                        logger.error(
+                            "Slack webhook returned HTTP %s: %s", resp.status, body
+                        )
+                    else:
+                        logger.info("Alert dispatched to Slack.")
+        except Exception as e:
+            logger.error("Failed to send Slack alert: %s", e, exc_info=True)

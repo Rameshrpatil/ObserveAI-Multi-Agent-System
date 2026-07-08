@@ -2,6 +2,8 @@ import logging
 from .base import BaseAgent
 from observeai.core.event_bus import EventBus
 from observeai.adapters.notifications import SlackNotificationAdapter
+from observeai.core.audit import AuditTrail
+from observeai.core.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -9,7 +11,8 @@ class NotificationAgent(BaseAgent):
     def __init__(self, event_bus: EventBus):
         super().__init__("Notification")
         self.event_bus = event_bus
-        self.slack = SlackNotificationAdapter()
+        self.slack = SlackNotificationAdapter(webhook_url=settings.slack_webhook_url)
+        self.audit = AuditTrail()
         
     async def setup_subscriptions(self):
         self.event_bus.subscribe("notification_tasks", self.send_notification)
@@ -30,6 +33,10 @@ class NotificationAgent(BaseAgent):
 The automated fix was unable to resolve this issue. Please check the logs and apply a manual fix.
 """
         await self.slack.send_alert(markdown_alert)
+        self.audit.log_action(
+            "Notification", "ALERT_DISPATCHED", incident_id,
+            output_data={"service": service},
+        )
 
     async def process(self, event: dict):
         pass
